@@ -122,7 +122,7 @@ export function EndgamePlay({ e, onExit, onNext }: { e: Endgame; onExit: () => v
   useEffect(() => {
     if (over || (pos.turn ? 'b' : 'w') === me) return;
     let live = true;
-    void player.play(e.fen, moves, 9).then((u) => setTimeout(() => { if (live) { moveCue(replay(e.fen, moves), u); setMoves([...moves, u]); } }, 200));
+    void player.play(e.fen, moves, 10, 700).then((u) => setTimeout(() => { if (live) { moveCue(replay(e.fen, moves), u); setMoves([...moves, u]); } }, 200));
     return () => { live = false; player.cancel(); };
   }, [pos, over]);
   const list = useMemo(() => toSans(e.fen, moves), [e, moves]);

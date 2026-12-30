@@ -2,6 +2,7 @@ package wien.haberl.foldchess
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
@@ -21,7 +22,10 @@ import androidx.window.java.layout.WindowInfoTrackerCallbackAdapter
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import androidx.window.layout.WindowLayoutInfo
+import org.json.JSONObject
+import java.io.File
 import java.util.Locale
+import java.util.concurrent.Executors
 
 /** Hosts the bundled web game and tells it where the hinge is and how the device is folded. */
 class MainActivity : ComponentActivity() {
@@ -34,16 +38,22 @@ class MainActivity : ComponentActivity() {
     private var fold: FoldingFeature? = null
     private var insets = "0,0,0,0"
     private var ready = false
+    private var engine: Process? = null
+    private val toEngine = Executors.newSingleThreadExecutor()
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Android 15 and later draw behind transparent bars anyway.
+        @Suppress("DEPRECATION")
+        if (android.os.Build.VERSION.SDK_INT < 35) { window.statusBarColor = 0; window.navigationBarColor = 0 }
         // Ask for the panel's full 120 Hz; the system still lowers the rate while nothing moves.
         window.attributes = window.attributes.apply {
             @Suppress("DEPRECATION")
             preferredRefreshRate = windowManager.defaultDisplay.supportedModes.maxOf { it.refreshRate }
         }
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
         web = WebView(this).apply {
             setBackgroundColor(getColor(R.color.bg))
             overScrollMode = WebView.OVER_SCROLL_NEVER
@@ -82,7 +92,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { tracker.removeWindowLayoutInfoListener(onLayout); super.onStop() }
     override fun onResume() { super.onResume(); web.onResume() }
     override fun onPause() { web.onPause(); super.onPause() }
-    override fun onDestroy() { web.destroy(); super.onDestroy() }
+    override fun onDestroy() { engine?.destroy(); toEngine.shutdown(); web.destroy(); super.onDestroy() }
 
     private fun js(code: String) { if (ready) web.evaluateJavascript(code, null) }
 
@@ -99,7 +109,32 @@ class MainActivity : ComponentActivity() {
         js("window.__fold&&window.__fold($arg)")
     }
 
+    /** Starts Stockfish from the app's native library folder and passes its answers to the page. */
+    private fun startEngine(): Boolean {
+        engine?.destroy()
+        val file = File(applicationInfo.nativeLibraryDir, "libstockfish.so")
+        if (!file.canExecute()) return false
+        val p = try { ProcessBuilder(file.path).redirectErrorStream(true).start() } catch (_: java.io.IOException) { return false }
+        engine = p
+        Thread({
+            try {
+                p.inputStream.bufferedReader().forEachLine { l ->
+                    // The page only needs handshakes, scored lines and the result.
+                    if (l == "uciok" || l == "readyok" || l.startsWith("bestmove") || (l.startsWith("info") && " pv " in l))
+                        runOnUiThread { if (engine === p) web.evaluateJavascript("window.__uci&&window.__uci(${JSONObject.quote(l)})", null) }
+                }
+            } catch (_: java.io.IOException) { /* the process was ended */ }
+        }, "stockfish-out").start()
+        return true
+    }
+
     private inner class Bridge {
+        @JavascriptInterface fun uciStart(): Boolean = startEngine()
+        @JavascriptInterface fun cores(): Int = Runtime.getRuntime().availableProcessors()
+        @JavascriptInterface fun uciSend(line: String) = toEngine.execute {
+            try { engine?.outputStream?.run { write((line + "\n").toByteArray()); flush() } } catch (_: java.io.IOException) { }
+        }
+
         @JavascriptInterface fun ready() = runOnUiThread {
             ready = true
             js("window.__insets($insets)")

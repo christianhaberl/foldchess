@@ -95,9 +95,10 @@ export function layout(v: View, face = false, wide = false): Layout {
     };
   }
   const near = Math.min(W, H) >= 560;
-  if (near && H >= W * 0.98) {
+  // A taskbar can make the free area wider than tall; an upright hinge still wants the centred board.
+  if (near && H >= W * (g?.axis === 'vertical' || (!g && v.h >= v.w) ? 0.8 : 0.98)) {
     // Unfolded, crease running top to bottom: board centred on it, the fold falls between the d and e files.
-    const S = snap(Math.min(W - 2 * PAD, H - 2 * 100));
+    const S = snap(Math.min(W - 2 * PAD, H - 2 * (H < W ? 76 : 100)));
     const mid = g?.axis === 'vertical' ? (g.start + g.end) / 2 : X + W / 2;
     const x = mid - S / 2, y = Y + (H - S) / 2, band = (H - S) / 2, h = Math.min(band - 10, 200), hw = S / 2 - 8;
     return {

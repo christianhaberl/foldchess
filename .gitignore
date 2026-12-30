@@ -7,3 +7,6 @@ android/app/src/main/assets/www/
 android/local.properties
 *.jks
 *.apk
+android/app/src/main/jniLibs/
+android/app/src/debug/jniLibs/
+release/

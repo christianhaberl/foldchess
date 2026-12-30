@@ -1,6 +1,13 @@
+import { stockfish } from './stockfish.ts';
 import type { AnalysisDto, Req } from './worker.ts';
 
-/** One engine worker. `cancel` drops whatever is running by restarting the worker. */
+/**
+ * Who plays which level. Stockfish cannot be limited below 1320, so levels 1 to 5 are the small built-in engine.
+ * Elo values are Stockfish's own UCI_Elo scale; the last level is unlimited.
+ */
+const STOCKFISH_LEVELS: Record<number, { elo?: number; ms: number }> = { 6: { elo: 1600, ms: 400 }, 7: { elo: 1900, ms: 500 }, 8: { elo: 2250, ms: 700 }, 9: { elo: 2700, ms: 1000 }, 10: { ms: 2500 } };
+
+/** One user of the engines. `cancel` drops whatever is running ; the small engine's worker is restarted for that. */
 class Client {
   private w: Worker | null = null;
   private id = 0;
@@ -15,9 +22,19 @@ class Client {
     const id = ++this.id;
     return new Promise<T>((ok) => { this.pending.set(id, ok as never); this.w!.postMessage({ id, req }); });
   }
-  play(fen: string, moves: string[], level: number, ms?: number) { return this.call<string>({ type: 'play', fen, moves, level, ms }); }
-  analyse(fen: string, moves: string[], ms: number, depth = 40) { return this.call<AnalysisDto>({ type: 'analyse', fen, moves, ms, depth }); }
+  async play(fen: string, moves: string[], level: number, ms = Infinity) {
+    const L = STOCKFISH_LEVELS[level];
+    if (L) {
+      try { return (await stockfish.run(this, fen, moves, Math.min(L.ms, ms), L.elo)).best; } catch (e) { console.warn(String(e)); }
+    }
+    return this.call<string>({ type: 'play', fen, moves, level, ms: Number.isFinite(ms) ? ms : undefined });
+  }
+  async analyse(fen: string, moves: string[], ms: number, depth = 40): Promise<AnalysisDto> {
+    try { return await stockfish.run(this, fen, moves, ms, undefined, depth); } catch (e) { console.warn(String(e)); }
+    return this.call<AnalysisDto>({ type: 'analyse', fen, moves, ms, depth });
+  }
   cancel() {
+    stockfish.cancel(this);
     if (!this.pending.size) return;
     this.w?.terminate(); this.w = null; this.pending.clear();
   }

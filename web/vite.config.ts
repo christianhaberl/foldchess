@@ -14,7 +14,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifestFilename: 'manifest.json',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'], cleanupOutdatedCaches: true },
       manifest: {
         name: 'Foldchess', short_name: 'Foldchess', description: 'Chess for foldables: play, train, review.',
         version: pkg.version, start_url: './', scope: './', display: 'standalone', orientation: 'any',

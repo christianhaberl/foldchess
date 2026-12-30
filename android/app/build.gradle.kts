@@ -30,7 +30,10 @@ android {
             keyPassword = signing.getProperty("password")
         }
     }
+    // Stockfish is a program, so it has to be unpacked as a file on install.
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/libstockfish.so" } }
     buildTypes {
+        debug { applicationIdSuffix = ".debug" }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -46,7 +49,8 @@ val copyWeb = tasks.register<Sync>("copyWeb") {
     into(layout.projectDirectory.dir("src/main/assets/www"))
     doFirst { check(web.resolve("dist/index.html").exists()) { "Run `npm run build` in web/ first." } }
 }
-tasks.named("preBuild") { dependsOn(copyWeb) }
+val fetchStockfish = tasks.register<Exec>("fetchStockfish") { commandLine(rootDir.resolve("fetch-stockfish.sh").path) }
+tasks.named("preBuild") { dependsOn(copyWeb, fetchStockfish) }
 
 dependencies {
     implementation("androidx.activity:activity:1.11.0")
