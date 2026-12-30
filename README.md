@@ -2,6 +2,8 @@
 
 Chess for unfolded foldables, built around the OPPO Find N6 (inner display 2480 × 2248). One codebase, shipped as a web app (PWA) and as an Android APK. No account, no server, no tracking; the APK asks for no permissions.
 
+Play in the browser: https://webapps.haberl.wien/foldchess/
+
 ## Features
 
 - **Two players** on one device. "Face to face" turns Black's pieces and clock towards the other side.
