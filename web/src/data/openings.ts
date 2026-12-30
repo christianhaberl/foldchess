@@ -1,0 +1,18 @@
+// Main lines to drill. `side` is the colour the player practises.
+export interface Opening { id: string; name: string; side: 'w' | 'b'; idea: [en: string, de: string]; line: string }
+export const OPENINGS: Opening[] = [
+  { id: 'italian', name: 'Italian Game', side: 'w', line: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3', idea: ['Aim the bishop at f7, then prepare d4 with c3.', 'Läufer auf f7 richten, dann d4 mit c3 vorbereiten.'] },
+  { id: 'ruy', name: 'Ruy Lopez', side: 'w', line: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3', idea: ['Press on the knight that guards e5 and build a broad centre.', 'Druck auf den Springer, der e5 deckt, und ein breites Zentrum.'] },
+  { id: 'scotch', name: 'Scotch Game', side: 'w', line: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4', idea: ['Open the centre at once and gain space with e5.', 'Das Zentrum sofort öffnen und mit e5 Raum gewinnen.'] },
+  { id: 'qgd', name: "Queen's Gambit", side: 'w', line: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5', idea: ['Offer the c-pawn to pull Black away from the centre.', 'Den c-Bauern anbieten, um Schwarz aus dem Zentrum zu locken.'] },
+  { id: 'london', name: 'London System', side: 'w', line: 'd4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6 Bg3 O-O Bd3', idea: ['A solid set-up you can play against almost anything.', 'Ein solider Aufbau, der gegen fast alles spielbar ist.'] },
+  { id: 'opensicilian', name: 'Open Sicilian', side: 'w', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2', idea: ['Trade a centre pawn for fast development, then castle long.', 'Zentrumsbauer gegen schnelle Entwicklung, dann lang rochieren.'] },
+  { id: 'english', name: 'English Opening', side: 'w', line: 'c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O Be7 d3', idea: ['Fight for d5 from the flank with the bishop on g2.', 'Mit dem Läufer auf g2 vom Flügel aus um d5 kämpfen.'] },
+  { id: 'najdorf', name: 'Sicilian Najdorf', side: 'b', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O', idea: ['Keep b5 under control, then hit back with e5.', 'Zuerst b5 kontrollieren, dann mit e5 zurückschlagen.'] },
+  { id: 'french', name: 'French Defence', side: 'b', line: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Nbd2 Na5', idea: ['Attack the base of the pawn chain at d4.', 'Die Basis der Bauernkette auf d4 angreifen.'] },
+  { id: 'carokann', name: 'Caro-Kann Defence', side: 'b', line: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7', idea: ['Free the bishop before closing the door with e6.', 'Den Läufer befreien, bevor e6 die Tür schließt.'] },
+  { id: 'berlin', name: 'Berlin Defence', side: 'b', line: 'e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8', idea: ['Swap queens early and hold a rock-solid ending.', 'Früh die Damen tauschen und ein grundsolides Endspiel halten.'] },
+  { id: 'slav', name: 'Slav Defence', side: 'b', line: 'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O', idea: ['Hold d5 with the c-pawn so the bishop stays free.', 'd5 mit dem c-Bauern stützen, damit der Läufer frei bleibt.'] },
+  { id: 'kid', name: "King's Indian Defence", side: 'b', line: 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7', idea: ['Let White have the centre, then attack on the kingside.', 'Weiß das Zentrum überlassen, dann am Königsflügel angreifen.'] },
+  { id: 'nimzo', name: 'Nimzo-Indian Defence', side: 'b', line: 'd4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6 a3 Bxc3 bxc3 dxc4 Bxc4 Qc7', idea: ['Pin the knight to stop e4 and damage the pawns.', 'Den Springer fesseln, e4 verhindern und die Bauern schwächen.'] },
+];
